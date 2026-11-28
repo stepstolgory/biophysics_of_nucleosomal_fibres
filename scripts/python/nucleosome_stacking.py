@@ -65,7 +65,6 @@ def find_stackings(
     u_list,
     frames,
     r_cut=FF_INTERACTION_RANGE,
-    angle_cut=FF_ANGLE_THRESHOLD,
     verbose=False,
 ):
     """Find face-to-face stacked nucleosome pairs in every frame.
@@ -91,22 +90,23 @@ def find_stackings(
     F, N = pos.shape[:2]
 
     # All unique nucleosome pairs, k=1 stops pairing with itself
-    I_IDX, J_IDX = np.triu_indices(N, k=1)
-    r2_cut = r_cut**2
-    cos_cut = np.cos(angle_cut)
 
-    # Vector from i to j, and squared distance, for every pair in every frame
+    I_IDX, J_IDX = np.triu_indices(N, k=1)
+    r2_cut = r_cut**2  # r_cut = 3.32 * sigma
+
     d = pos[:, J_IDX] - pos[:, I_IDX]
     dist2 = (d * d).sum(axis=2)
+    r_hat = d / np.sqrt(dist2)[..., None]
 
-    # Normals of the two nucleosomes in each pair
     u_i = u[:, I_IDX]
     u_j = u[:, J_IDX]
-    cos = np.abs((u_i * u_j).sum(axis=2))
+    qi_qj2 = (u_i * u_j).sum(axis=2) ** 2
+    qi_r2 = (u_i * r_hat).sum(axis=2) ** 2
+    qj_r2 = (u_j * r_hat).sum(axis=2) ** 2
 
     close = dist2 <= r2_cut
-    # Want cos bigger than cos_cut since cos increases as angles get closer to 0
-    aligned = cos >= cos_cut
+    # Parallel normals along r: squared cosines near 1, so > 0.5 (angle < pi/4)
+    aligned = (qi_qj2 > 0.5) & (qi_r2 > 0.5) & (qj_r2 > 0.5)
     stacked = close & aligned
 
     # Which face of each nucleosome its partner is on: +1 plus, -1 minus
