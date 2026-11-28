@@ -36,6 +36,7 @@ LAMMPS itself goes in `LAMMPS/` (also not in git), so the commands below use `LA
 │   ├── generate_random_thermal_seeds.sh   makes the LAMMPS seed files
 │   ├── make_sweep.sh            makes a sweep folder
 │   ├── run_sweep.sh             runs a sweep as separate processes
+│   └── slurm/                   the same on the Slurm cluster (see "Run on the Slurm cluster")
 ├── src/mphys/                   shared Python code (reading files, plotting)
 ├── tests/                       tests for src/mphys and the analysis scripts
 ├── sweeps/                      one folder per sweep: jobs.txt, job files, runs
@@ -117,6 +118,51 @@ In production, `E`, `I` and `wrapEuniform` come from the sweep's job files.
 
 > [!WARNING]
 > Don't use `-var id` or `-var job` in partition mode: every partition would get the same value. Don't start two partition-mode batches from the same folder at once: they share the job counter file `tmp.lammps.variable`.
+
+# Run on the Slurm cluster
+The scripts in `scripts/slurm/` do the same as `run_full_sweep.sh prepare` and `run_sweep.sh`, but each LAMMPS run is one single-core task of a Slurm job array, so Slurm starts runs whenever cores are free. The bash scripts are unchanged and still work on the walk-in server. Same files, same folders, same "skip what is already finished" rule, so you can move between the two.
+
+| Walk-in server | Slurm cluster | What it does |
+|---|---|---|
+| `scripts/run_full_sweep.sh prepare` | `scripts/slurm/submit_ics.sh` | seeds and structures, then set-up and untangle for each id |
+| `scripts/run_sweep.sh SWEEP_DIR N` | `scripts/slurm/submit_sweep.sh SWEEP_DIR [N]` | every unfinished job of a sweep |
+
+`make_sweep.sh`, `generate_random_*.sh` and `fit_box.sh` take seconds, so they run on the login node as before (`submit_ics.sh` calls the generators for you).
+
+## Once on the cluster
+1. Clone the repo and build LAMMPS into `LAMMPS/` and the structure builder with `make -C initial_condition_builder`, as on the walk-in server.
+2. Make the python environment (only needed on the login node, for the seeds).
+3. Point `sweeps/` at a folder with plenty of space (`ln -s /path/to/big/storage/sweeps sweeps`), as the dumps are too big for the home directory.
+4. Fill in `scripts/slurm/settings.sh`: partition, account and time limits if the cluster needs them (`sinfo -s` lists the partitions), and how many tasks may run at once (40 by default).
+
+## Starting configurations
+``` console
+NIDS=10 scripts/slurm/submit_ics.sh                     # ids 1 to 10: set-up, then untangle
+RESUME=1 NIDS=20 scripts/slurm/submit_ics.sh            # keep 1 to 10, add 11 to 20 (or redo failed ids)
+ICDIR=ic_N50 NIDS=40 NNUC=50 STAGES=setup SETUP_ARGS="-var E 14 -var I 0.2 -var wrapEuniform 20" scripts/slurm/submit_ics.sh
+```
+Settings are environment variables, as for `run_full_sweep.sh` (the list is at the top of the script). `DRY_RUN=1` does the checks and prints the `sbatch` command without submitting. Each id writes the same files as before into `init_configs/`, plus a short Slurm log in `init_configs/logs/slurm/`.
+
+## Production sweeps
+``` console
+scripts/make_sweep.sh -n sweep05 -E "1.0 2.0 3.0" -I "0.2 0.6" -W "20.0" -r 1 -s init_configs/20_nuc_IC
+scripts/slurm/submit_sweep.sh sweeps/sweep05            # at most MAX_AT_ONCE (settings.sh) at once
+NSTEPS=20000 scripts/slurm/submit_sweep.sh sweeps/test  # short test runs
+```
+Run it again whenever you like: it only submits jobs without `final.data`, so after crashes or time-outs it redoes just those. It refuses to submit while tasks of the same sweep are still queued or running. Each task writes a short log to `SWEEP_DIR/slurm_logs/`, and every submission is recorded in `SWEEP_DIR/slurm_logs/submissions.txt` (time, Slurm job id, commit, steps).
+
+To run the sweep straight after the starting configurations, without waiting to look at them first, give the Slurm job id that `submit_ics.sh` prints:
+``` console
+AFTER=123456 scripts/slurm/submit_sweep.sh sweeps/sweep05
+```
+
+## Keeping an eye on it
+``` console
+squeue -u $USER                                         # queued and running tasks
+sacct -j 123456 -X --format=JobID,State,ExitCode,Elapsed,NodeList   # how each task ended and how long it took
+scancel 123456                                          # stop the whole array (finished runs keep their files)
+```
+A task with State `TIMEOUT` ran out of time: raise `TIME_SWEEP` or `TIME_IC` in `settings.sh` and submit again. Once you know how long runs take (the `Elapsed` column), lower the time limits a little above that, as Slurm starts short jobs sooner.
 
 # Calculate radius of gyration
 
