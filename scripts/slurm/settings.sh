@@ -8,7 +8,7 @@
 # An empty value means "not given", so Slurm uses the cluster's default for it.
 # `sinfo -s` lists the partitions and their time limits, `sacctmgr show assoc user=$USER` your accounts.
 
-PARTITION=${PARTITION:-} # --partition
+PARTITION=${PARTITION:-long} # --partition
 ACCOUNT=${ACCOUNT:-}     # --account (only if the cluster wants one)
 QOS=${QOS:-}             # --qos (only if the cluster wants one)
 
