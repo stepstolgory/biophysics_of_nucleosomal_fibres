@@ -39,7 +39,7 @@ export OMP_NUM_THREADS=1
 # jobs.txt columns: job E I wrapEuniform rep start run_dir
 row=$(awk -v j="$job" '!/^#/ && $1 == j' "$SWEEP_DIR/jobs.txt")
 [[ -n $row ]] || fail "job $job is not in $SWEEP_DIR/jobs.txt"
-read -r _ E I W rep start run_dir <<<"$row"
+read -r _ E I W T rep start run_dir <<<"$row"
 
 if [[ -f $run_dir/final.data ]]; then
   say "job $job already finished, nothing to do"
