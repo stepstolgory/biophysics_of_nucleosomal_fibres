@@ -1,4 +1,5 @@
 # Byte-compiled / optimized / DLL files
+
 __pycache__/
 *.py[codz]
 *$py.class
@@ -242,3 +243,7 @@ sweeps
 # 50-nucleosome set: not tracked until the good ones are chosen
 ic_N50/*
 !ic_N50/README.md
+
+# Long movies
+movie*/
+
