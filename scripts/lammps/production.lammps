@@ -13,7 +13,7 @@
 ###############################################
 
 include ${sweep}/sweep.lammps     # sets njobs
-variable nsteps index $(3e7)
+variable nsteps index $(3e3)
 variable job uloop ${njobs}       # skipped if job was given with -var
 
 variable unwrap index 0           # if 0 then unwrapping is off W = 20.0 for all patches, if 1 then set wrapping energies to H3K36me3, if 2 set wrapping energies to WildType
@@ -31,7 +31,7 @@ if "${done} == 1" then "print 'Job ${job} already finished, skipping'" "jump SEL
 
 include seeds/seed_${rep}.lammps  # same seeds for repeat r, whatever the parameters
 log ${run_dir}/log.out
-print "Job ${job}: E = ${E}, I = ${I}, wrapEuniform = ${wrapEuniform}, rep ${rep}, seeds ${seed} ${seed2}, start ${start}"
+print "Job ${job}: E = ${E}, I = ${I}, wrapEuniform = ${wrapEuniform}, unwrap = ${unwrap}, rep ${rep}, seeds ${seed} ${seed2}, start ${start}"
 
 units lj
 atom_style hybrid angle ellipsoid
