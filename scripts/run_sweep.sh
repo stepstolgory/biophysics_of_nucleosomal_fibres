@@ -56,7 +56,7 @@ total=$(awk '!/^#/ && NF {n++} END {print n + 0}' "$SWEEP_DIR/jobs.txt")
 say "$SWEEP_DIR: $total jobs, at most $MAXPAR at once"
 
 # jobs.txt columns: job E I wrapEuniform rep start run_dir
-while read -r job _ _ _ _ start run_dir; do
+while read -r job _ _ _ _ _ start run_dir; do
   [[ -z $job || $job == \#* ]] && continue
 
   if [[ -f $run_dir/final.data ]]; then
