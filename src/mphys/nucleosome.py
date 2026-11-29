@@ -23,6 +23,13 @@ import numpy as np
 
 from dataclasses import dataclass, field
 from mphys.funcs import quat2uaxis, quat2vaxis, quat2faxis
+from mphys.constants import (
+    ATOMS_PER_NUC_CORE,
+    TYPE_2_ATOM_NUC,
+    CORE_ATOM_TYPE,
+    N_FIXED_DNA_PER_SIDE,
+    N_PATCHES_PER_SIDE,
+)
 
 PLUS = 1
 MINUS = -1
@@ -38,7 +45,15 @@ class Nucleosome:
     quat: np.ndarray = field(default_factory=lambda: np.zeros(4))
 
     centre_id: int = 0
-    atoms: np.ndarray = field(default_factory=lambda: np.zeros(19))
+
+    core: np.ndarray = field(default_factory=lambda: np.zeros(19))
+    dna_fixed: np.ndarray = field(default_factory=lambda: np.zeros(11))
+
+    dna_in: np.ndarray = field(default_factory=lambda: np.zeros(9))
+    dna_out: np.ndarray = field(default_factory=lambda: np.zeros(9))
+
+    patches_in: np.ndarray = field(default_factory=lambda: np.zeros(9))
+    patches_out: np.ndarray = field(default_factory=lambda: np.zeros(9))
 
     # Index of the nucleosome stacked on each face, or None if that face is free
     plus_partner: int | None = None
@@ -77,7 +92,7 @@ class Nucleosome:
     def __post_init__(self):
         if not isinstance(self.centre_id, int):
             raise ValueError("Atom IDs must be of type int")
-        if not all(i.is_integer() for i in self.atoms):
+        if not all(i.is_integer() for i in self.core):
             raise ValueError("Atom IDs must be of type int")
         if self.pos.size != 3:
             raise ValueError(f"Position must have 3 coordinates, has {self.pos.size}")
@@ -143,3 +158,61 @@ class Nucleosome:
             return False
         setattr(self, attr, partner)
         return True
+
+
+def reconstruct_nucleosomes(data: np.ndarray):
+    """
+    Construct a list of nucleosomes for a given frame of data.
+    Since the data list is already sorted by atom ID the nucleosome IDs should also be sorted wrt initial conditions.
+
+    data : np.ndarray  Atom data for a single frame. Must contain all columns in the file (9 total)
+
+    return list[Nucleosome]
+    """
+    nucs: list[Nucleosome] = []
+    nuc_count = 0
+    for i, atom in enumerate(data):
+        if (
+            atom.size != 12
+        ):  # FIXME: Change this to 9 once I remove ix, iy, iz from dump command and run new sweep
+            raise IndexError(
+                f"Atom with ID {i} does not have the expected number of columns. Expected 12, got {atom.size}."
+            )
+
+        if atom[1] == CORE_ATOM_TYPE:
+            nuc = Nucleosome(
+                id=nuc_count,
+                centre_id=int(atom[0]),
+                pos=np.array(atom[2:5]),
+                quat=np.array(atom[-4:]),
+                core=np.asarray(
+                    [
+                        int(atom[0]) - 1 - j
+                        for j in range(0, ATOMS_PER_NUC_CORE)
+                        if j != TYPE_2_ATOM_NUC
+                    ]
+                ),
+                dna_fixed=np.asarray(
+                    [int(atom[0]) - 29 - j for j in range(0, N_FIXED_DNA_PER_SIDE)]
+                    + [int(atom[0]) + 10 + j for j in range(0, N_FIXED_DNA_PER_SIDE)]
+                    + [int(atom[0]) - TYPE_2_ATOM_NUC]
+                ),
+                dna_in=np.asarray(
+                    [int(atom[0]) - 34 - j for j in range(0, N_PATCHES_PER_SIDE)]
+                ),
+                dna_out=np.asarray(
+                    [int(atom[0]) + 15 + j for j in range(0, N_PATCHES_PER_SIDE)]
+                ),
+                patches_in=np.asarray(
+                    [int(atom[0]) - 20 - j for j in range(0, N_PATCHES_PER_SIDE)]
+                ),
+                patches_out=np.asarray(
+                    [int(atom[0]) + 1 + j for j in range(0, N_PATCHES_PER_SIDE)]
+                ),
+            )
+            nucs.append(nuc)
+            nuc_count += 1
+            # print(nuc.id, nuc.centre_id)
+            continue
+
+    return nucs

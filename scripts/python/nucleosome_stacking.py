@@ -6,57 +6,14 @@ from pathlib import Path
 import numpy as np
 
 from mphys.constants import (
-    ATOMS_PER_NUC,
     FF_ANGLE_THRESHOLD,
     FF_INTERACTION_RANGE,
-    TYPE_2_ATOM_NUC,
 )
 from mphys.data_loader import load_dump_timestep
 from mphys.funcs import partner_gaps, store_data_to_csv
-from mphys.nucleosome import Nucleosome
+from mphys.nucleosome import Nucleosome, reconstruct_nucleosomes
 
 MAX_GAP = 4
-
-
-def reconstruct_nucleosomes(data: np.ndarray):
-    """
-    Construct a list of nucleosomes for a given frame of data.
-    Since the data list is already sorted by atom ID the nucleosome IDs should also be sorted wrt initial conditions.
-
-    data : np.ndarray  Atom data for a single frame. Must contain all columns in the file (9 total)
-
-    return list[Nucleosome]
-    """
-    nucs: list[Nucleosome] = []
-    nuc_count = 0
-    for i, atom in enumerate(data):
-        if (
-            atom.size != 12
-        ):  # FIXME: Change this to 9 once I remove ix, iy, iz from dump command and run new sweep
-            raise IndexError(
-                f"Atom with ID {i} does not have the expected number of columns. Expected 9, got {atom.size}."
-            )
-
-        if atom[1] == 23:
-            nuc = Nucleosome(
-                id=nuc_count,
-                centre_id=int(atom[0]),
-                pos=np.array(atom[2:5]),
-                quat=np.array(atom[-4:]),
-                atoms=np.asarray(
-                    [
-                        int(atom[0]) - j
-                        for j in range(0, ATOMS_PER_NUC)
-                        if j != TYPE_2_ATOM_NUC
-                    ]
-                ),
-            )
-            nucs.append(nuc)
-            nuc_count += 1
-            # print(nuc.id, nuc.centre_id)
-            continue
-
-    return nucs
 
 
 def find_stackings(
@@ -284,6 +241,7 @@ def main():
             args.filepath,
         )
         print(f"Saved {args.out}_faces.dat and {args.out}_stacking.dat")
+    print(nucs[1])
 
 
 if __name__ == "__main__":
