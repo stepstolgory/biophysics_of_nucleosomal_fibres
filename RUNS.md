@@ -482,3 +482,25 @@ TIME_SWEEP=05:00:00 scripts/slurm/submit_sweep.sh sweeps/N50_sweep01 50
 ```
 
 **Output folder:** `sweeps/N50_sweep01` linked to `/storage/teaching/MPhysProject/s2289431/sweeps/N50_sweep01`
+
+#### 20NUC_N3K36me3_sweep01 2026-11-29 12:48
+
+**Comments:** first sweep with realistic H3K36me3 wrapping energies.
+
+**Parameters:** 
+- E = `2.0 4.0 6.0 8.0 10.0 12.0 14.0`
+- I = `0.2 0.6 1.0`
+- T = `1`
+- repeats = `8`
+
+**Initial conditions:** the initial conditions are in `init_configs/20_nuc_IC`
+
+**Commands:**
+```bash
+scripts/make_sweep.sh -n 20NUC_N3K36me3_sweep01 -E "2.0 4.0 6.0 8.0 10.0 12.0 14.0" -I "0.2 0.6 1.0" -T 1 -r 8 -s init_configs/_nuc_IC
+```
+```bash
+TIME_SWEEP=15:00:00 scripts/slurm/submit_sweep.sh sweeps/20NUC_N3K36me3_sweep01 50
+```
+
+**Output folder:** `sweeps/20NUC_N3K36me3_sweep01` linked to `/storage/teaching/MPhysProject/s2289431/sweeps/20NUC_N3K36me3_sweep01`
