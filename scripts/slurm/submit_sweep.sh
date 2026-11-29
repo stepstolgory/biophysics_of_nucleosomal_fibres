@@ -70,7 +70,7 @@ todo=()
 finished=0
 no_start=()
 # jobs.txt columns: job E I wrapEuniform rep start run_dir
-while read -r job _ _ _ rep start run_dir; do
+while read -r job _ _ _ _ rep start run_dir; do
   [[ -z $job || $job == \#* ]] && continue
   total=$((total + 1))
 
