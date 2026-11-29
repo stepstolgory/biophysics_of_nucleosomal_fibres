@@ -3,10 +3,10 @@
 # Make a sweep folder: a table of jobs (jobs.txt) and one small LAMMPS file per job.
 #
 # Usage (from the repo root):
-#   scripts/make_sweep.sh -n NAME -E "E values" [-I "I values"] [-W "wrap values"] [-r REPS] [-s START_DIR]
+#   scripts/make_sweep.sh -n NAME -E "E values" [-I "I values"] [-W "wrap values"] [-T WRAP_TYPE] [-r REPS] [-s START_DIR]
 # Example: 5 values of E at I = 0.3, 5 repeats each (25 jobs)
 #   scripts/make_sweep.sh -n sweep01 -E "2.0 4.0 6.0 8.0 10.0" -I "0.3" -r 5
-#
+# WRAP_TYPE: 0 gives uniform wrapping energies from "wrap values", 1 gives H3K36me3 energies, 2 gives WILD energies.
 # Repeat r always starts from START_DIR/init_config_r.init and uses seeds/seed_r.lammps.
 
 # Defaults, changed by the options below
