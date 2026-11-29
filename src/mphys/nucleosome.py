@@ -189,7 +189,7 @@ def reconstruct_nucleosomes(data: np.ndarray):
                     [
                         int(atom[0]) - 1 - j
                         for j in range(0, ATOMS_PER_NUC_CORE)
-                        if j != TYPE_2_ATOM_NUC
+                        if j != TYPE_2_ATOM_NUC - 1
                     ]
                 ),
                 dna_fixed=np.asarray(
