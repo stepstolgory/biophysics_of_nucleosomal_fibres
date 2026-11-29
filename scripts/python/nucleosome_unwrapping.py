@@ -63,10 +63,11 @@ def main():
         nucs: list[Nucleosome] = reconstruct_nucleosomes(chunk_data)
         frames.append(nucs)
         times.append(chunk_params["timestep"])
-        in_patch_list.append(chunk_data[[nuc.patches_in for nuc in nucs]])
-        out_patch_list.append(chunk_data[[nuc.patches_out for nuc in nucs]])
-        in_dna_list.append(chunk_data[[nuc.dna_in for nuc in nucs]])
-        out_dna_list.append(chunk_data[[nuc.dna_out for nuc in nucs]])
+        # Atom IDs start at 1 and the data is sorted by ID, so row = ID - 1
+        in_patch_list.append(chunk_data[[nuc.patches_in - 1 for nuc in nucs]])
+        out_patch_list.append(chunk_data[[nuc.patches_out - 1 for nuc in nucs]])
+        in_dna_list.append(chunk_data[[nuc.dna_in - 1 for nuc in nucs]])
+        out_dna_list.append(chunk_data[[nuc.dna_out - 1 for nuc in nucs]])
         break
 
     find_unwrappings(
