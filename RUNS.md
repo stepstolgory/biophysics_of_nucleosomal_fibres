@@ -445,3 +445,40 @@ nohup scripts/run_sweep.sh sweeps/sweep04/ 30 > sweeps/sweep04/launcher.out 2>&1
 **Notes:** It looks like my fibre is too short to be able to form droplets since none are found even deep into the droplet region. Though when the final state should be a fibre, it is well formed.
 
 **Next steps:** Run a lot of IC runs for 50 nucleosomes and then try find some good initial conditions.
+
+#### ic_N50 
+
+**Comments:** this sweep creates 25 initial configurations with 50 nucleosomes, both before and after the untangling script. The energy values were deliberately placed deep into the fibre regime to prompt proper fibre formation. However, none of the 50 nucleosome runs ended with perfect fibres like the 20 ones. Despite this, some of them could still be used for their original purpose of testing for droplet behaviour.
+
+**Parameters:** 
+- E = `14.0`
+- I = `0.2`
+- W = `20.0`
+- repeats = 25
+
+**Output folder:** `ic_N50/init_configs` which is linked to `/storage/teaching/MPhysProject/s2289431/ic_N50_init_configs`
+
+**Next steps:** Run some of these in the droplet regime to test whether more nucleosomes lets droplets form.
+
+#### N50_sweep01 2026-11-28 14:41
+
+**Comments:** this sweep runs untangled 50 nucleosome initial conditions 2-11 at multiple energies in the predicted droplet regime. 
+
+**Parameters:** 
+- E = `10.0 11.0 12.0 13.0 14.0`
+- I = `0.8`
+- W = `20.0`
+- repeats = `10`
+
+**Initial conditions:** the initial conditions are in `ic_N50/init_configs/starts_N50_sweep01`
+
+**Commands:**
+```bash
+./scripts/make_sweep.sh -n N50_sweep01 -E "10.0 11.0 12.0 13.0 14.0" -I "0.8" -W "20.0" -r 10 -s ic_N50/init_configs/starts_N50_sweep01/
+```
+
+```bash
+TIME_SWEEP=05:00:00 scripts/slurm/submit_sweep.sh sweeps/N50_sweep01 50
+```
+
+**Output folder:** `sweeps/N50_sweep01` linked to `/storage/teaching/MPhysProject/s2289431/sweeps/N50_sweep01`
