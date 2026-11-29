@@ -14,16 +14,18 @@ NAME=""
 E_LIST=""
 I_LIST="0.3"
 W_LIST="10.0"
+WRAP_TYPE="0"
 REPS=5
 START_DIR="init_configs"
 
 # Read the options. "n:" means -n must be followed by a value, which lands in $OPTARG.
-while getopts "n:E:I:W:r:s:" opt; do
+while getopts "n:E:I:W:T:r:s:" opt; do
   case $opt in
   n) NAME=$OPTARG ;;
   E) E_LIST=$OPTARG ;;
   I) I_LIST=$OPTARG ;;
   W) W_LIST=$OPTARG ;;
+  T) WRAP_TYPE=$OPTARG ;;
   r) REPS=$OPTARG ;;
   s) START_DIR=$OPTARG ;;
   *) exit 1 ;;
@@ -31,7 +33,7 @@ while getopts "n:E:I:W:r:s:" opt; do
 done
 
 if [[ -z $NAME || -z $E_LIST ]]; then
-  echo "Usage: $0 -n NAME -E \"E values\" [-I \"I values\"] [-W \"wrap values\"] [-r REPS] [-s START_DIR]" >&2
+  echo "Usage: $0 -n NAME -E \"E values\" [-I \"I values\"] [-W \"wrap values\"] [-T WRAP_TYPE] [-r REPS] [-s START_DIR]" >&2
   exit 1
 fi
 
@@ -53,8 +55,8 @@ mkdir -p "$DIR/jobs" "$DIR/runs"
 # Header lines for jobs.txt
 {
   echo "# Made $(date '+%Y-%m-%d %H:%M') at commit $(git rev-parse --short HEAD)"
-  echo "# Command: $0 -n \"$NAME\" -E \"$E_LIST\" -I \"$I_LIST\" -W \"$W_LIST\" -r $REPS -s \"$START_DIR\""
-  echo "# job E I wrapEuniform rep start run_dir"
+  echo "# Command: $0 -n \"$NAME\" -E \"$E_LIST\" -I \"$I_LIST\" -W \"$W_LIST\" -T $WRAP_TYPE -r $REPS -s \"$START_DIR\""
+  echo "# job E I wrapEuniform unwrap rep start run_dir"
 } >"$DIR/jobs.txt"
 
 job=0
@@ -72,11 +74,12 @@ for ((rep = 1; rep <= REPS; rep++)); do # rep is the outer loop
 variable E            string $E
 variable I            string $I
 variable wrapEuniform string $W
+variable unwrap       string $WRAP_TYPE
 variable rep          string $rep
 variable start        string $start
 variable run_dir      string $run_dir
 END
-        echo "$job $E $I $W $rep $start $run_dir" >>"$DIR/jobs.txt"
+        echo "$job $E $I $W $WRAP_TYPE $rep $start $run_dir" >>"$DIR/jobs.txt"
       done
     done
   done
