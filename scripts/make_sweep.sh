@@ -74,7 +74,7 @@ for ((rep = 1; rep <= REPS; rep++)); do # rep is the outer loop
 variable E            string $E
 variable I            string $I
 variable wrapEuniform string $W
-variable unwrap       index  $WRAP_TYPE
+variable unwrap       string $WRAP_TYPE
 variable rep          string $rep
 variable start        string $start
 variable run_dir      string $run_dir

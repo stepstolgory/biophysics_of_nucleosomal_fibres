@@ -16,7 +16,6 @@ include ${sweep}/sweep.lammps     # sets njobs
 variable nsteps index $(3e3)
 variable job uloop ${njobs}       # skipped if job was given with -var
 
-variable unwrap index 0           # if 0 then unwrapping is off W = 20.0 for all patches, if 1 then set wrapping energies to H3K36me3, if 2 set wrapping energies to WildType
 
 label next_job
 
