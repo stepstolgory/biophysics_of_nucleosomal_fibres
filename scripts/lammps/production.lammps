@@ -67,7 +67,7 @@ neigh_modify exclude molecule/intra nuc
 neigh_modify exclude group bigcore patches
 
 variable nucE_FF equal ${E}  ## depth of face-to-face well
-variable nucE_FS equal ${I}   ## depth of face-to-side well
+variable nucE_FS equal ${I}*${E}   ## depth of face-to-side well
 variable nucE_SS equal 0.0      ## depth of side-to-side-A well
 variable nucE_S0 equal 0.0      ## depth of side-to-side-B well
 #
