@@ -18,4 +18,4 @@ FF_ANGLE_THRESHOLD = (
     pi / 4
 )  # FIXME: Add the real thershold. Ask Chris for the actual value.
 
-WRAPPING_THRESHOLD = 0.7  # sigma
+WRAPPING_THRESHOLD = 0.3  # sigma

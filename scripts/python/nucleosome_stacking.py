@@ -241,7 +241,6 @@ def main():
             args.filepath,
         )
         print(f"Saved {args.out}_faces.dat and {args.out}_stacking.dat")
-    print(nucs[1])
 
 
 if __name__ == "__main__":

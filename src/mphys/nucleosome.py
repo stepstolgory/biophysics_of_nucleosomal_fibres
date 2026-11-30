@@ -59,6 +59,9 @@ class Nucleosome:
     plus_partner: int | None = None
     minus_partner: int | None = None
 
+    unwrapped_in: int = 0
+    unwrapped_out: int = 0
+
     @property
     def u(self):
         """Unit vector corresponding to z-axis of the centre bead (the disc normal)"""
@@ -88,6 +91,11 @@ class Nucleosome:
     def faces(self) -> tuple[bool, bool]:
         """(plus face occupied, minus face occupied)"""
         return self.plus_partner is not None, self.minus_partner is not None
+
+    @property
+    def unwrapped(self) -> int:
+        """Total number of unwrapped DNA beads on both sides"""
+        return self.unwrapped_in + self.unwrapped_out
 
     def __post_init__(self):
         if not isinstance(self.centre_id, int):
