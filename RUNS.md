@@ -497,10 +497,72 @@ TIME_SWEEP=05:00:00 scripts/slurm/submit_sweep.sh sweeps/N50_sweep01 50
 
 **Commands:**
 ```bash
-scripts/make_sweep.sh -n 20NUC_N3K36me3_sweep01 -E "2.0 4.0 6.0 8.0 10.0 12.0 14.0" -I "0.2 0.6 1.0" -T 1 -r 8 -s init_configs/_nuc_IC
+scripts/make_sweep.sh -n 20NUC_N3K36me3_sweep01 -E "2.0 4.0 6.0 8.0 10.0 12.0 14.0" -I "0.2 0.6 1.0" -T 1 -r 8 -s init_configs/20_nuc_IC
 ```
 ```bash
 TIME_SWEEP=15:00:00 scripts/slurm/submit_sweep.sh sweeps/20NUC_N3K36me3_sweep01 50
 ```
 
 **Output folder:** `sweeps/20NUC_N3K36me3_sweep01` linked to `/storage/teaching/MPhysProject/s2289431/sweeps/20NUC_N3K36me3_sweep01`
+
+> [!WARNING]
+> On 30/11 Chris and I found a major bug that led to only a tiny slice on the left of the phase diagram being explored.
+> So the most recent sweeps that had the correct code and initial conditions need to be re-done with the fixed energies.
+
+#### 20NUC_W20_PHASE_DIAGRAM_EXPLORATION_sweep01 2026-12-05 11:42
+
+**Comments:** This is a redo of `sweep04` with `I=1.0` added to the sweep 
+
+**Parameters:**
+- E = `2.0 4.0 6.0 8.0 10.0 12.0 14.0`
+- I = `0.2 0.6 1.0`
+- W = `20.0`
+- NUC = `20`
+- repeats = `8`
+
+
+**Commands:**
+Make the sweep to go through the key regions of the phase diagram
+```bash
+scripts/make_sweep.sh -n 20NUC_W20_PHASE_DIAGRAM_EXPLORATION_sweep01 -E "2.0 4.0 6.0 8.0 10.0 12.0 14.0" -I "0.2 0.6 1.0" -W "20.0" -r 8 -s init_configs/20_nuc_IC/
+```
+Start the sweep: previous runs took ~3h so set a 5h time limit
+```bash
+TIME_SWEEP=05:00:00 scripts/slurm/submit_sweep.sh sweeps/20NUC_W20_PHASE_DIAGRAM_EXPLORATION_sweep01/ 168
+```
+**Output folder:** `sweeps/20NUC_W20_PHASE_DIAGRAM_EXPLORATION_sweep01` linked to `/storage/teaching/MPhysProject/s2289431/sweeps/20NUC_W20_PHASE_DIAGRAM_EXPLORATION_sweep01` 
+
+#### 50NUC_BAD_IC_W20_PHASE_DIAGRAM_EXPLORATION_sweep 2026-12-05 11:59
+
+**Comments:** This is a redo of `N50_sweep01` but now with the same parts of the phase diagram as the 20 nucleosome sweep
+
+**Parameters:**
+- E = `2.0 4.0 6.0 8.0 10.0 12.0 14.0`
+- I = `0.2 0.6 1.0`
+- W = `20`
+- NUC = `50`
+- repeats = `8`
+
+**Commands:**
+```bash
+scripts/make_sweep.sh -n 50NUC_BAD_IC_W20_PHASE_DIAGRAM_EXPLORATION_sweep -E "2.0 4.0 6.0 8.0 10.0 12.0 14.0" -I "0.2 0.6 1.0" -W "20.0" -r 4 -s ic_N50/init_configs/starts_N50_sweep01
+TIME_SWEEP=08:00:00 scripts/slurm/submit_sweep.sh sweeps/50NUC_BAD_IC_W20_PHASE_DIAGRAM_EXPLORATION_sweep 84
+```
+
+#### 20NUC_N3K36me3_sweep02 2026-12-05
+
+**Comments:** This is a redo of the realistic unwrapping sweep
+
+**Parameters:**
+- E = `2.0 4.0 6.0 8.0 10.0 12.0 14.0`
+- I = `0.2 0.6 1.0`
+- W = `20`
+- NUC = `20`
+- repeats = `8`
+
+
+**Commands:**
+```bash
+scripts/make_sweep.sh -n 20NUC_N3K36me3_sweep02 -E "2.0 4.0 6.0 8.0 10.0 12.0 14.0" -I "0.2 0.6 1.0" -T 1 -r 8 -s init_configs/20_nuc_IC
+TIME_SWEEP=05:00:00 scripts/slurm/submit_sweep.sh sweeps/20NUC_N3K36me3_sweep02 168
+```

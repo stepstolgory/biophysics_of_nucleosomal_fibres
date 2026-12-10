@@ -244,8 +244,10 @@ sweeps
 ic_N50/*
 !ic_N50/README.md
 
-# Long movies
+# Long movies and separate image folders
 movie*/
+droplet_to_show_chris/
+figures_for_thursday/
 
 # Data files
 data_files/
