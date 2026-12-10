@@ -30,7 +30,7 @@ mol modcolor 4 0 ColorID 4
 mol modstyle 4 0 VDW 0.5 42.0
 mol modmaterial 4 0 Transparent
 
-light 0 off
-light 1 on
-light 2 on
-light 3 on
+light 0 on 
+light 1 off
+light 2 off
+light 3 off
